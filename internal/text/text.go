@@ -1,9 +1,20 @@
 
 package text
 
+import "unicode/utf8"
+
 func Truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
+	if n <= 0 {
+		return ""
 	}
-	return s[:n] // BUG: bytes not runes
+	i := 0
+	for pos := 0; pos < len(s); {
+		_, size := utf8.DecodeRuneInString(s[pos:])
+		if i+1 > n {
+			return s[:pos]
+		}
+		pos += size
+		i++
+	}
+	return s
 }
